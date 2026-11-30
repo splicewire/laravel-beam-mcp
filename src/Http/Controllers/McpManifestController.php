@@ -4,6 +4,7 @@ namespace Splicewire\Beam\Mcp\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Laravel\Mcp\Server\Tool;
+use Splicewire\Beam\Mcp\Advertising\AdvertisedToolFilter;
 use Splicewire\Beam\Mcp\McpToolManifest;
 use Throwable;
 
@@ -31,11 +32,12 @@ use Throwable;
  */
 class McpManifestController
 {
-    public function __invoke(McpToolManifest $manifest): JsonResponse
+    public function __invoke(McpToolManifest $manifest, AdvertisedToolFilter $advertised): JsonResponse
     {
         $items = [];
 
-        foreach ($manifest->all() as $toolClass) {
+        // The host's advertised subset of the registry (identity by default); the item shape is unchanged.
+        foreach ($advertised->filter($manifest->all()) as $toolClass) {
             $item = $this->describe($toolClass);
 
             if ($item !== null) {

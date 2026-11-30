@@ -8,6 +8,8 @@ use Rushing\Popcorn\Registries\Registrant;
 use Splicewire\Beam\Config\ConfigSectionRegistry;
 use Splicewire\Beam\Console\ParticleGeneratorCommand;
 use Splicewire\Beam\Doctor\BeamDoctorManifest;
+use Splicewire\Beam\Mcp\Advertising\AdvertisedToolFilter;
+use Splicewire\Beam\Mcp\Advertising\PassThroughAdvertisedToolFilter;
 use Splicewire\Beam\Mcp\Config\BeamMcpSection;
 use Splicewire\Beam\Mcp\Console\MakeMcpToolCommand;
 use Splicewire\Beam\Mcp\Database\Seeders\McpDocsSeeder;
@@ -38,6 +40,10 @@ class BeamMcpServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/beam/mcp.php', 'beam.mcp');
 
         $this->app->singleton(McpToolManifest::class);
+
+        // What the advertised catalog shows of the registry. Identity unless the host binds its own (bindIf: a host
+        // binding made before or after this provider registers wins).
+        $this->app->bindIf(AdvertisedToolFilter::class, PassThroughAdvertisedToolFilter::class);
 
         // Declare the beam.mcp Config Section (ADR-0245). Register phase so the section is always
         // present, independent of whether any MCP tool has been discovered or any route mounted.
