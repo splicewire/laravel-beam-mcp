@@ -167,8 +167,14 @@ class McpDocsSeeder extends Seeder
 
             // Pin and compile at the pinned address, INSIDE the transaction: a failure to pin propagates and rolls the
             // row back, so a failed seed leaves nothing behind (beam-ux returns a compile failure instead of throwing).
+            //
+            // The third argument is `mirror: false` (beam-docs-satellite#72): a package's system seed is not an author's
+            // publish, so it never projects this page onto the host's mirror disk. It is passed positionally, not by
+            // name, because this file must also run against a beam-ux whose publishWritten() predates the parameter
+            // (laravel-beam-ux c1a1d67). There a named argument is a fatal "unknown named parameter", while an extra
+            // positional argument is ignored, so that beam-ux keeps its old behaviour.
             if (class_exists(self::PUBLICATION)) {
-                app(self::PUBLICATION)->publishWritten($page->refresh(), 'seeded');
+                app(self::PUBLICATION)->publishWritten($page->refresh(), 'seeded', false);
             }
 
             // Without the seam (a pre-L3 beam-ux), or for a body its storage driver doesn't keep as a particle, compile
